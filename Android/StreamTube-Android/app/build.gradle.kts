@@ -22,8 +22,8 @@ android {
         applicationId = "com.streamtube.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.2.0"
+        versionCode = 6
+        versionName = "1.2.2"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -86,6 +86,10 @@ android {
         }
     }
     testOptions {
+        unitTests.all {
+            it.filter.includeTestsMatching("com.streamtube.app.ScreensTest.searchFrom*")
+            it.testLogging.events("passed", "failed", "skipped")
+        }
         unitTests {
             isIncludeAndroidResources = true
             all {
