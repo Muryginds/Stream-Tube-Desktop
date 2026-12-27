@@ -44,6 +44,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -312,6 +313,36 @@ class ScreensTest {
     @Test fun settingsPlayer() { host { SettingsScreen("player") }; shot("settings_player") }
     @Test fun settingsGeneral() { host { SettingsScreen("general") }; shot("settings_general") }
     @Test fun settingsBackup() { host { SettingsScreen("backup") }; shot("settings_backup") }
+
+    @Test
+    fun settingsHidesExtraPlayerButtons() {
+        host { SettingsScreen(null) }
+        compose.onNode(hasSetTextAction()).performTextInput("Hide extra player buttons")
+        compose.onAllNodes(hasText("Hide extra player buttons") and hasClickAction()).onLast().performClick()
+        waitFor(10_000, "the hide player actions setting") { c.settings.settings.value.hidePlayerActions }
+        runBlocking { c.settings.set(K.hidePlayerActions, false) }
+        waitFor(10_000, "the setting reset") { !c.settings.settings.value.hidePlayerActions }
+    }
+
+    @Test
+    fun extraPlayerButtonsAreHiddenWhenSettingIsOn() {
+        runBlocking { c.settings.set(K.hidePlayerActions, true) }
+        waitFor(10_000, "the hide player actions setting") { c.settings.settings.value.hidePlayerActions }
+        // The row under the seek bar is left out of the layout rather than drawn empty, and it
+        // comes back when the setting is turned off.
+        host {
+            com.streamtube.app.ui.screens.watch.PlayerControls(
+                c.player, c.player.state.value, fullscreen = true, onToggleFullscreen = {}, onCollapse = {}, onOpenSettings = {}, onOpenChapters = {},
+                fullscreenActions = { androidx.compose.material3.Text("extra actions row") },
+            )
+        }
+        compose.waitForIdle()
+        org.junit.Assert.assertFalse("the extra buttons were drawn", exists("extra actions row"))
+        runBlocking { c.settings.set(K.hidePlayerActions, false) }
+        waitFor(10_000, "the setting reset") { !c.settings.settings.value.hidePlayerActions }
+        compose.waitForIdle()
+        org.junit.Assert.assertTrue("the extra buttons did not come back", exists("extra actions row"))
+    }
 
     @Test fun settingsChoiceDialog() {
         host { SettingsScreen("player") }

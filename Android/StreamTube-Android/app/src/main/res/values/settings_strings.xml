@@ -6,6 +6,7 @@
     <string name="settings_category_content_summary">Hide Shorts, live, watched videos, channels and keywords</string>
     <string name="settings_category_player">Player</string>
     <string name="settings_category_player_summary">Quality, codec, speed, autoplay and background play</string>
+    <string name="settings_hide_player_actions">Hide extra player buttons</string>
     <string name="settings_category_gestures">Gestures</string>
     <string name="settings_category_gestures_summary">Double tap, hold for speed, swipe controls</string>
     <string name="settings_category_captions">Captions</string>
