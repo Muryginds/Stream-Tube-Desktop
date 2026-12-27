@@ -83,7 +83,6 @@ class AccountSyncTest {
         assertEquals("r1", first.first())
         assertFalse("watched videos are not recommended", "older" in first || "latest" in first)
         assertEquals(first.size, first.toSet().size)
-        assertEquals("latest", feed.builtFrom)
         assertTrue(feed.hasMore)
         val next = feed.next().map { (it as VideoItem).id }
         assertTrue(next.isNotEmpty() && next.none { it in first })

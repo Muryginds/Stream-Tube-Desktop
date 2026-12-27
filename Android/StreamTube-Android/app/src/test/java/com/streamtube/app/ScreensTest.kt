@@ -40,6 +40,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -50,6 +51,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.printToString
@@ -275,6 +277,27 @@ class ScreensTest {
     fun englishNavigation() {
         compose.setContent { StreamTubeRoot(c, hooks, emptyFlow(), emptyFlow(), emptyFlow()) }
         compose.onAllNodes(hasContentDescription("Subscriptions")).onFirst().assertExists()
+    }
+
+    @Test
+    fun shortsResumeOnThePageTheyWereLeftOn() {
+        val list = (0 until 10).map { VideoItem("short$it", "Short $it", durationSec = 30) }
+        val session = com.streamtube.app.ui.ShortsSession(list, 0)
+        // The screen leaves the composition and comes back to the same view model, as it does
+        // when the Shorts tab is left and selected again.
+        var onScreen by mutableStateOf(true)
+        host { if (onScreen) com.streamtube.app.ui.screens.shorts.ShortsScreen(session = session) }
+        waitFor(30_000, "the first Short") { exists("Short 0") }
+        compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(3)
+        waitFor(30_000, "the fourth Short") { exists("Short 3") }
+        settle(1000)
+        onScreen = false
+        compose.waitForIdle()
+        org.junit.Assert.assertFalse("Shorts is still on screen", exists("Short 3"))
+        onScreen = true
+        waitFor(30_000, "Shorts on the fourth Short again") { exists("Short 3") }
+        settle(1000)
+        org.junit.Assert.assertFalse("Shorts went back to the first one", exists("Short 0"))
     }
 
     @Test fun settingsPages() {

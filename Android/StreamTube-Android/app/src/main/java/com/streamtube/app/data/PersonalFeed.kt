@@ -34,10 +34,6 @@ class PersonalFeed(
     private var accountDone = true
     private var personalPool = ArrayList<String>()
 
-    /** The latest watched video when the feed was built: once it changes, the feed is out of date. */
-    var builtFrom: String? = null
-        private set
-
     val hasMore: Boolean get() = seeds.isNotEmpty() || searches.isNotEmpty() || !accountDone || personalPool.any { it !in explored }
 
     /** Starts over: the latest watches lead, then a varied pick of older ones. */
@@ -45,7 +41,6 @@ class PersonalFeed(
         seeds.clear(); searches.clear(); shown.clear(); explored.clear(); personalPool.clear()
         val history = db.history().recent(60)
         watched = history.map { it.videoId }.toHashSet()
-        builtFrom = history.firstOrNull()?.videoId
         val longs = history.filter { !it.isShort }.map { it.videoId }
         val ordered = longs.ifEmpty { history.map { it.videoId } }
         val latest = ordered.take(3)
